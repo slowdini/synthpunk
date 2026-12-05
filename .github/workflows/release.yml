@@ -1,8 +1,15 @@
 name: Release
 
+# Tags each new version that reaches main and publishes its GitHub release. Then it
+# builds the themes, uploads them to the release and publishes to each channel whose
+# repository variable is 'true'.
+
 on:
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   tag-and-release:
@@ -10,83 +17,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     outputs:
-      is_release: ${{ steps.tag-check.outputs.is_release }}
-      tag: ${{ steps.version.outputs.tag }}
-      version: ${{ steps.version.outputs.version }}
+      is-new: ${{ steps.release.outputs.is-new }}
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: slowdini/solo-developer-toolkit/actions/publish-release@v0
+        id: release
         with:
-          fetch-depth: 0
+          version-command: jq -r .version package.json
+          title: Synthpunk {tag}
 
-      - name: Read version from package.json
-        id: version
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Version on main: $VERSION"
-
-      - name: Check if tag already exists (idempotency)
-        id: tag-check
-        run: |
-          if git rev-parse "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
-            echo "Tag ${{ steps.version.outputs.tag }} already exists — skipping release."
-            echo "is_release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_release=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build release notes
-        if: steps.tag-check.outputs.is_release == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          PR_BODY=$(gh pr list \
-            --state merged \
-            --base main \
-            --limit 1 \
-            --json body \
-            --jq '.[0].body // ""')
-
-          if [ -n "$PR_BODY" ] && ! echo "$PR_BODY" | grep -q "Replace this paragraph"; then
-            echo "Using release PR body for notes."
-            printf '%s\n' "$PR_BODY" > /tmp/release-notes.md
-          else
-            echo "Falling back to auto-generated notes."
-            PREVIOUS_TAG=$(git tag --sort=-creatordate \
-              | grep -v "^${{ steps.version.outputs.tag }}$" \
-              | head -n1)
-            if [ -n "$PREVIOUS_TAG" ]; then
-              gh api "repos/${{ github.repository }}/releases/generate-notes" \
-                -f tag_name="${{ steps.version.outputs.tag }}" \
-                -f previous_tag_name="$PREVIOUS_TAG" \
-                --jq '.body' > /tmp/release-notes.md
-            else
-              gh api "repos/${{ github.repository }}/releases/generate-notes" \
-                -f tag_name="${{ steps.version.outputs.tag }}" \
-                --jq '.body' > /tmp/release-notes.md
-            fi
-          fi
-
-          echo "--- Release notes preview ---"
-          cat /tmp/release-notes.md
-          echo "--- end preview ---"
-
-      - name: Create GitHub release
-        if: steps.tag-check.outputs.is_release == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --target "$GITHUB_SHA" \
-            --title "Synthpunk ${{ steps.version.outputs.tag }}" \
-            --notes-file /tmp/release-notes.md
-
+  # is-new is 'false' when the version was tagged already, so a rerun or a merge that
+  # doesn't raise the version never builds or publishes a second time. The publish jobs
+  # need this one, so they are skipped with it.
   build-artifacts:
     name: Build and upload release artifacts
     needs: tag-and-release
-    if: needs.tag-and-release.outputs.is_release == 'true'
+    if: needs.tag-and-release.outputs.is-new == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
