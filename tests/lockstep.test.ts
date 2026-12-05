@@ -20,11 +20,12 @@ function readVersion(relPath: string): string | undefined {
 describe("version lockstep", () => {
 	const packageVersion = readVersion("package.json") as string;
 
-	test.each([
-		...VERSION_LOCKED_MANIFESTS,
-	])("%s version matches package.json (%s)", (relPath) => {
-		const version = readVersion(relPath);
-		expect(version).toBeDefined();
-		expect(version).toBe(packageVersion);
-	});
+	test.each([...VERSION_LOCKED_MANIFESTS])(
+		"%s version matches package.json (%s)",
+		(relPath) => {
+			const version = readVersion(relPath);
+			expect(version).toBeDefined();
+			expect(version).toBe(packageVersion);
+		},
+	);
 });
