@@ -39,11 +39,12 @@ describe("workflow jobs that run bun test", () => {
 		expect(testJobs.length).toBeGreaterThan(0);
 	});
 
-	test.each(testJobs)("$name installs Neovim before running tests", ({
-		steps,
-	}) => {
-		const install = steps.findIndex(installsNeovim);
-		expect(install).toBeGreaterThanOrEqual(0);
-		expect(install).toBeLessThan(steps.findIndex(runsBunTest));
-	});
+	test.each(testJobs)(
+		"$name installs Neovim before running tests",
+		({ steps }) => {
+			const install = steps.findIndex(installsNeovim);
+			expect(install).toBeGreaterThanOrEqual(0);
+			expect(install).toBeLessThan(steps.findIndex(runsBunTest));
+		},
+	);
 });
