@@ -23,7 +23,7 @@ jobs:
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: slowdini/solo-developer-toolkit/actions/publish-release@v0
         id: release
@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.tag-and-release.outputs.tag }}
 
@@ -78,7 +78,7 @@ jobs:
           npx --yes @vscode/vsce package -o "../../synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix"
 
       - name: Upload VSIX as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: synthpunk-vsix
           path: synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix
@@ -89,7 +89,7 @@ jobs:
     if: vars.PUBLISH_VSCODE == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: synthpunk-vsix
 
@@ -102,7 +102,7 @@ jobs:
     if: vars.PUBLISH_OPENVSX == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: synthpunk-vsix
 
@@ -115,7 +115,7 @@ jobs:
     if: vars.PUBLISH_NVIM == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.tag-and-release.outputs.tag }}
           fetch-depth: 0
