@@ -1,0 +1,27 @@
+# Monthly, grouped updates: one pull request per group instead of one per package.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-tools:
+        patterns: ["*"]
+
+  # The README image generator has a manifest and a lock file of its own.
+  - package-ecosystem: bun
+    directory: /assets/generate
+    schedule:
+      interval: monthly
+    groups:
+      preview-generator:
+        patterns: ["*"]
