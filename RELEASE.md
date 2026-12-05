@@ -8,7 +8,10 @@ This document catalogues the manual steps and prerequisites for the release work
 
 - **`RELEASE_PR_TOKEN`** secret: a Personal Access Token with repo contents-write. Used by `release-pr.yml` to push the bump commit to `dev` and open the release PR. The default `GITHUB_TOKEN` is avoided because PRs opened with it don't trigger CI.
 - **`dev`** branch as the default branch. Feature work lands on `dev`; only release PRs go `dev → main`.
-- Branch protection on `main` (PR + required CI) and `dev` (required CI on PRs).
+- **`RELEASE_PR_TOKEN_EXPIRES`** variable: the date that token runs out, as `YYYY-MM-DD`. GitHub doesn't show a secret's expiry, so this is what warns before the Release PR workflow stops working. Set it again whenever the token is renewed.
+- A ruleset on `dev`: a pull request with one approval and the **Test suite** and **Checks** status checks. Repository admins can bypass it, which is what lets `release-pr.yml` push the bump commit.
+- A ruleset on `main`: a pull request merged with a merge commit, and the **Test suite**, **Checks** and **Release guard** status checks. Nobody can bypass it.
+- Neither ruleset requires a branch to be up to date before merging.
 
 ### VS Code Marketplace
 
@@ -130,11 +133,11 @@ git push origin vX.Y.Z
 
 1. **Trigger**: Actions → "Release PR" workflow → Run with version `X.Y.Z`.
 2. **Bump**: `release-pr.yml` bumps all manifests, commits to `dev`, opens `dev → main` PR.
-3. **Review**: Edit the PR body with release notes, merge into `main`.
+3. **Review**: Replace the placeholder in the PR body with the release notes, including its `<!-- release-notes:todo -->` marker. While the marker is there, the release uses GitHub's auto-generated notes. Once **Test suite**, **Checks** and **Release guard** pass, merge into `main` with a merge commit: a squash or rebase would give `main` commits that `dev` doesn't have, and the next release PR would conflict. **Release guard** fails a PR into `main` that doesn't come from `dev` or a `hotfix/*` branch, or whose version isn't above the latest `vX.Y.Z` tag.
 4. **Auto-release**: `release.yml` on push to `main`:
    - Tags `vX.Y.Z`, creates GitHub Release (notes from PR body or auto-generated).
    - Builds all themes, uploads Starship + WezTerm files to the release.
    - Builds VS Code VSIX, publishes to Marketplace/OpenVSX if configured.
    - Splits `themes/neovim/` to `slowdini/synthpunk.nvim` if configured.
-5. **Back-sync**: Merge `main` back into `dev`.
+5. **No back-sync**: `dev` doesn't need `main` merged back into it. `main` only gains merge commits, whose content `dev` already has. The exception is a `hotfix/*` branch merged straight into `main`: merge `main` into `dev` afterwards, so `dev` has the fix and its version.
 6. **Zed**: Open the PR against `zed-industries/extensions` by hand — see the Zed section above. This channel is never automated.
