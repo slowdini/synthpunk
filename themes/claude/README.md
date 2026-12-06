@@ -31,10 +31,15 @@ The look applies when a session starts. It follows the app's own light or dark s
 
 To choose between Pastel and Neon, set the plugin's **Look** option, which defaults to `pastel`. You set it when you install the plugin, and can change it later in the `synthpunk.variant` row of `/config` in a terminal session.
 
-The look paints the conversation and the app around it with the design system's colors: surfaces, text, borders, and the accent, status and git colors. The app keeps its own colors for:
+The look paints the conversation and the app around it with the design system's colors: surfaces, text, borders, and the accent, status and git colors.
+
+The app keeps its own colors in some areas, and a plugin can't restyle them:
 
 - The side panes, such as the file browser and the integrated terminal.
-- Permission prompts.
+- Permission prompts, including the plan approval card.
+- Other prompts that ask for access, such as the Browser pane's local network and cookie import prompts, and the prompt to connect a password manager.
+- Dialogs, including confirmations.
+- Some settings rows: the tool permission lists, the bypass permissions setting, and the **Help improve our AI models** switch under **Privacy**.
 - Syntax highlighting in code blocks. It uses one of the app's built-in highlighting themes.
 
 ## The CLI themes
