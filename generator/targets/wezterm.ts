@@ -6,7 +6,7 @@ import type {
 	UIMapping,
 	VariantName,
 } from "../types";
-import { VARIANT_TYPE } from "../types";
+import { VARIANT_DISPLAY_NAMES, VARIANT_TYPE, VARIANTS } from "../types";
 
 interface WeztermTab {
 	bg_color: string;
@@ -20,7 +20,7 @@ interface WeztermTabBar {
 	new_tab: WeztermTab;
 }
 
-interface WeztermTheme {
+export interface WeztermTheme {
 	foreground: string;
 	background: string;
 	cursor_bg: string;
@@ -191,6 +191,82 @@ export function tomlStringify(name: string, theme: WeztermTheme): string {
 	lines.push(`bg_color = "${theme.tab_bar.new_tab.bg_color}"`);
 	lines.push(`fg_color = "${theme.tab_bar.new_tab.fg_color}"`);
 	lines.push("");
+
+	return lines.join("\n");
+}
+
+function toLuaValue(value: unknown, indent = 0): string {
+	const pad = "  ".repeat(indent);
+	const padInner = "  ".repeat(indent + 1);
+
+	if (typeof value === "string") return JSON.stringify(value);
+	if (Array.isArray(value)) {
+		const items = value
+			.map((v) => `${padInner}${toLuaValue(v, indent + 1)}`)
+			.join(",\n");
+		return `{\n${items},\n${pad}}`;
+	}
+	if (value && typeof value === "object") {
+		const entries = Object.entries(value as Record<string, unknown>);
+		const items = entries
+			.map(([k, v]) => {
+				const key = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k)
+					? k
+					: `[${JSON.stringify(k)}]`;
+				return `${padInner}${key} = ${toLuaValue(v, indent + 1)}`;
+			})
+			.join(",\n");
+		return `{\n${items},\n${pad}}`;
+	}
+	return "nil";
+}
+
+export function stringifyWeztermPluginLua(
+	themes: Record<VariantName, WeztermTheme>,
+): string {
+	const displayNames = Object.fromEntries(
+		VARIANTS.map((variant) => [variant, VARIANT_DISPLAY_NAMES[variant]]),
+	);
+	const lines = [
+		"-- Synthpunk WezTerm plugin — generated; do not edit",
+		"",
+		'local wezterm = require("wezterm")',
+		"",
+		"local M = {}",
+		"",
+		`local display_names = ${toLuaValue(displayNames)}`,
+		"",
+		"local family_variants = {",
+		'  pastel = { dark = "pastel-dark", light = "pastel-light" },',
+		'  neon = { dark = "neon-dark", light = "neon-light" },',
+		"}",
+		"",
+		`M.schemes = ${toLuaValue(themes)}`,
+		"",
+		"function M.apply_to_config(config, opts)",
+		"  opts = opts or {}",
+		"  config.color_schemes = config.color_schemes or {}",
+		"  for variant, scheme in pairs(M.schemes) do",
+		"    config.color_schemes[display_names[variant]] = scheme",
+		"  end",
+		"",
+		"  local selected = opts.variant",
+		"  if opts.sync then",
+		'    local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"',
+		'    local is_dark = appearance:find("Dark") ~= nil',
+		'    local pair = opts.sync_variants or family_variants[opts.family or "pastel"] or family_variants.pastel',
+		"    selected = is_dark and pair.dark or pair.light",
+		"  end",
+		"  if not selected or not display_names[selected] then",
+		'    selected = "pastel-dark"',
+		"  end",
+		"",
+		"  config.color_scheme = display_names[selected]",
+		"end",
+		"",
+		"return M",
+		"",
+	];
 
 	return lines.join("\n");
 }

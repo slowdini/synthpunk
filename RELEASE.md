@@ -1,69 +1,102 @@
 # Release Operations
 
-This document catalogues the manual steps and prerequisites for the release workflow. The automated flow lives in `.github/workflows/`. Each automatable publish channel is gated on a repository variable — when the variable is `true` and the corresponding secret is configured, publishing is automatic. Otherwise the channel is skipped and the steps below serve as the manual fallback. Zed is the exception: it has no automated path at all and always requires a pull request against the registry.
+This document catalogs the one-time setup, automated distribution, and manual fallback steps for Synthpunk's release pipeline in `.github/workflows/`. Each automatable publish channel is gated on a repository variable (`true` enables auto-publishing; otherwise the job is skipped and the manual fallback applies). Zed is never automated and always ships through a human-authored pull request.
 
-## Prerequisites (one-time setup)
+## Prerequisites (One-Time Setup)
 
 ### GitHub
 
-- **`RELEASE_PR_TOKEN`** secret: a Personal Access Token with repo contents-write. Used by `release-pr.yml` to push the bump commit to `dev` and open the release PR. The default `GITHUB_TOKEN` is avoided because PRs opened with it don't trigger CI.
-- **`dev`** branch as the default branch. Feature work lands on `dev`; only release PRs go `dev → main`.
-- **`RELEASE_PR_TOKEN_EXPIRES`** variable: the date that token runs out, as `YYYY-MM-DD`. GitHub doesn't show a secret's expiry, so this is what warns before the Release PR workflow stops working. Set it again whenever the token is renewed.
-- A ruleset on `dev`: a pull request with one approval and the **Test suite** and **Checks** status checks. Repository admins can bypass it, which is what lets `release-pr.yml` push the bump commit.
-- A ruleset on `main`: a pull request merged with a merge commit, and the **Test suite**, **Checks** and **Release guard** status checks. Nobody can bypass it.
-- Neither ruleset requires a branch to be up to date before merging.
+- **`RELEASE_PR_TOKEN`** secret: a Personal Access Token with repository contents-write. Used by `release-pr.yml` to push the version bump commit to `dev` and open the release PR (the default `GITHUB_TOKEN` does not trigger CI on opened PRs).
+- **`dev`** branch as the default branch. Feature work lands on `dev`; release PRs target `main` from `dev`.
+- **`RELEASE_PR_TOKEN_EXPIRES`** variable: token expiration date as `YYYY-MM-DD` so CI warns before `release-pr.yml` expires.
+- Ruleset on `dev`: pull request with one approval and the **Test suite** and **Checks** status checks (admin bypass enabled for `release-pr.yml`).
+- Ruleset on `main`: pull request merged with a merge commit and the **Test suite**, **Checks**, and **Release guard** status checks (no bypass).
+- Neither ruleset requires branches to be up to date before merging.
 
 ### VS Code Marketplace
 
-- A publisher account named `synthpunk` on the [VS Code Marketplace](https://marketplace.visualstudio.com/manage).
-- **`VS_MARKETPLACE_TOKEN`** secret: a Personal Access Token from the Marketplace publisher dashboard.
-- **`PUBLISH_VSCODE`** variable set to `true` to enable auto-publishing.
+VS Code Marketplace publishing uses GitHub Actions OIDC Trusted Publishing (`--oidc`), with no stored PAT secret.
+
+1. Create publisher `synthpunk` (display name `Synthpunk`) on the [VS Code Marketplace publisher portal](https://marketplace.visualstudio.com/manage).
+2. On `marketplace.visualstudio.com/manage`, open `synthpunk` -> **Trusted Publishing** -> **Create**, and configure repository owner `slowdini`, repository `synthpunk`, and workflow `release.yml`.
+3. Set repository variable **`PUBLISH_VSCODE`** to `true` to enable auto-publishing.
 
 ### OpenVSX
 
-- An account on [OpenVSX](https://open-vsx.org).
-- **`OVSX_TOKEN`** secret: an access token from your OpenVSX settings.
-- **`PUBLISH_OPENVSX`** variable set to `true` to enable auto-publishing.
+OpenVSX distributes the VSIX to VSCodium, Cursor, Windsurf, Antigravity, Positron, Trae, Gitpod, and Eclipse Theia.
+
+1. Register an Eclipse Foundation account at [`accounts.eclipse.org/user/register`](https://accounts.eclipse.org/user/register) using your exact GitHub username.
+2. Sign in to [`open-vsx.org`](https://open-vsx.org) with GitHub, open [`open-vsx.org/user-settings/profile`](https://open-vsx.org/user-settings/profile), click **Log in with Eclipse**, open **Show Publisher Agreement**, and accept the OpenVSX Publisher Agreement.
+3. Generate an access token at [`open-vsx.org/user-settings/tokens`](https://open-vsx.org/user-settings/tokens) and save it as **`OVSX_TOKEN`**.
+4. Create the namespace once before the first publish:
+
+   ```sh
+   npx ovsx create-namespace synthpunk -p <OVSX_TOKEN>
+   ```
+
+5. Set repository variable **`PUBLISH_OPENVSX`** to `true` to enable auto-publishing.
+6. **After the initial v1 release succeeds**, claim verified namespace ownership via the [OpenVSX namespace ownership issue form](https://github.com/EclipseFdn/open-vsx.org/issues/new/choose). Once verified, configure Trusted Publishing at [`open-vsx.org/user-settings/trusted-publishers`](https://open-vsx.org/user-settings/trusted-publishers) (`slowdini/synthpunk` + `release.yml`) and delete the `OVSX_TOKEN` secret so `publish-openvsx` uses `--trusted-publishing`. (`OVSX_TOKEN` is only needed for `create-namespace` and the very first publish of a new extension.)
 
 ### Zed
 
-Zed has no publish CLI and no token-based channel — the registry is a git repository, and every version ships as a pull request against it. **Zed is never automated by `release.yml`; it is always a manual follow-up.**
+Zed has no publish CLI or token channel — every version ships as a pull request against [`zed-industries/extensions`](https://github.com/zed-industries/extensions).
 
-- A fork of [`zed-industries/extensions`](https://github.com/zed-industries/extensions), cloned locally (assumed at `../extensions` below) with an `upstream` remote pointing at the canonical repo.
-- Nothing else — no account, secret, or repository variable is involved.
+- Fork [`zed-industries/extensions`](https://github.com/zed-industries/extensions) to `slowdini/extensions` and clone locally (assumed at `../extensions` below) with an `upstream` remote pointing at `zed-industries/extensions`.
+- Follow [`zed-industries/extensions/AI_POLICY.md`](https://github.com/zed-industries/extensions/blob/main/AI_POLICY.md): autonomous agents must not submit PRs, and PR descriptions and replies to maintainers must be written by a human.
+- The extension ID `synthpunk-theme` is permanent once merged. Its entry in `extensions.toml` uses `path = "themes/zed"`:
 
-The registry registers the extension as a git submodule of this repository plus an entry in its `extensions.toml`. Because our manifest lives at `themes/zed/` rather than the repository root, that entry carries a `path` field:
+  ```toml
+  [synthpunk-theme]
+  submodule = "extensions/synthpunk-theme"
+  path = "themes/zed"
+  version = "X.Y.Z"
+  ```
 
-```toml
-[synthpunk-theme]
-submodule = "extensions/synthpunk-theme"
-path = "themes/zed"
-version = "X.Y.Z"
-```
+- The submodule must live at `extensions/synthpunk-theme` with an `https://` URL, and `themes/zed/LICENSE` must exist (generated by `bun run build`).
 
-Two constraints are enforced by the registry's CI and are easy to trip over:
+### Neovim (`synthpunk.nvim`)
 
-- The submodule must be named and located at `extensions/synthpunk-theme` — matching the `id` in `themes/zed/extension.toml`, not the name of this repository — and must use an `https://` URL.
-- The license is read from the extension directory only, never the repository root. `themes/zed/LICENSE` is generated by `bun run build` for exactly this reason; do not delete it.
+1. Ensure the mirror repository `slowdini/synthpunk.nvim` exists on GitHub.
+2. Generate an SSH deploy key, attach it to `slowdini/synthpunk.nvim` with write access, and store the private key and repo variable on `slowdini/synthpunk`:
 
-The extension ID is permanent. The registry rejects any PR that both adds and removes an ID, so `synthpunk-theme` cannot be renamed after the first submission — only the display name in `extension.toml` can change.
+   ```sh
+   ssh-keygen -t ed25519 -C "synthpunk-nvim-deploy" -f /tmp/synthpunk_nvim_key -N ""
+   gh repo deploy-key add /tmp/synthpunk_nvim_key.pub --repo slowdini/synthpunk.nvim --title "synthpunk release workflow" --allow-write
+   gh secret set SYNTHPUNK_NVIM_DEPLOY_KEY --repo slowdini/synthpunk < /tmp/synthpunk_nvim_key
+   gh variable set PUBLISH_NVIM --repo slowdini/synthpunk --body true
+   rm -f /tmp/synthpunk_nvim_key /tmp/synthpunk_nvim_key.pub
+   ```
 
-### Neovim (synthpunk.nvim)
+### WezTerm (`synthpunk.wezterm`)
 
-- An empty `slowdini/synthpunk.nvim` repository on GitHub.
-- **`SYNTHPUNK_NVIM_DEPLOY_KEY`** secret: an SSH deploy key with write access to `slowdini/synthpunk.nvim`.
-- **`PUBLISH_NVIM`** variable set to `true` to enable auto-publishing.
+1. Ensure the mirror repository `slowdini/synthpunk.wezterm` exists on GitHub.
+2. Generate an SSH deploy key, attach it to `slowdini/synthpunk.wezterm` with write access, and store the private key and repo variable on `slowdini/synthpunk`:
 
-## Manual publishing (when a channel is not automated)
+   ```sh
+   ssh-keygen -t ed25519 -C "synthpunk-wezterm-deploy" -f /tmp/synthpunk_wezterm_key -N ""
+   gh repo deploy-key add /tmp/synthpunk_wezterm_key.pub --repo slowdini/synthpunk.wezterm --title "synthpunk release workflow" --allow-write
+   gh secret set SYNTHPUNK_WEZTERM_DEPLOY_KEY --repo slowdini/synthpunk < /tmp/synthpunk_wezterm_key
+   gh variable set PUBLISH_WEZTERM --repo slowdini/synthpunk --body true
+   rm -f /tmp/synthpunk_wezterm_key /tmp/synthpunk_wezterm_key.pub
+   ```
 
-If a publish variable is not set (or the secret is missing), the corresponding job is skipped. Run these commands manually after the GitHub release is created:
+## Channels Shipped via GitHub & GitHub Releases
+
+- **GitHub Release assets** (`release.yml` `build-artifacts`): uploads `synthpunk-vX.Y.Z.vsix` (for direct VSIX sideloading), `themes/starship/starship.toml`, and the four `themes/wezterm/synthpunk-*.toml` files to each `vX.Y.Z` GitHub Release.
+- **Claude Code** (`.claude-plugin/marketplace.json` + `themes/claude/`): served directly from GitHub via `/plugin install synthpunk --marketplace slowdini/synthpunk`. `.claude-plugin/marketplace.json` pins the plugin source to `themes/claude` at `ref: "main"` via `git-subdir` so users install released code rather than `dev`.
+
+## Manual Publishing (Fallback)
+
+When a publish variable is unset or a secret is missing, run these steps after the `vX.Y.Z` GitHub release exists:
 
 ### VS Code Marketplace
+
+Upload the `.vsix` attached to the `vX.Y.Z` GitHub Release (or packaged from `themes/vscode/`) directly at [`marketplace.visualstudio.com/manage`](https://marketplace.visualstudio.com/manage), or publish via `--azure-credential` / `--oidc`.
 
 ```sh
 git checkout vX.Y.Z
 cd themes/vscode
-npx @vscode/vsce publish -p <VS_MARKETPLACE_TOKEN>
+npx @vscode/vsce package -o "synthpunk-vX.Y.Z.vsix"
 ```
 
 ### OpenVSX
@@ -71,13 +104,13 @@ npx @vscode/vsce publish -p <VS_MARKETPLACE_TOKEN>
 ```sh
 git checkout vX.Y.Z
 cd themes/vscode
-npx @vscode/vsce package -o synthpunk-vX.Y.Z.vsix
-npx ovsx publish synthpunk-vX.Y.Z.vsix -p <OVSX_TOKEN>
+npx @vscode/vsce package -o "synthpunk-vX.Y.Z.vsix"
+npx ovsx publish "synthpunk-vX.Y.Z.vsix" -p <OVSX_TOKEN>
 ```
 
 ### Zed
 
-Always manual. Both recipes assume the fork is at `../extensions` with an `upstream` remote, and that `vX.Y.Z` has already been tagged here.
+Always manual, using `slowdini/extensions` cloned at `../extensions` with `upstream` pointing to `zed-industries/extensions`. Test `themes/zed/` locally first via **Zed -> Extensions -> Install Dev Extension** at tag `vX.Y.Z`.
 
 **First submission (one time only):**
 
@@ -87,14 +120,14 @@ git fetch upstream
 git checkout -b add-synthpunk-theme upstream/main
 git submodule add https://github.com/slowdini/synthpunk.git extensions/synthpunk-theme
 git -C extensions/synthpunk-theme checkout vX.Y.Z
-# add the [synthpunk-theme] entry shown above to extensions.toml
+# Add the [synthpunk-theme] entry shown above to extensions.toml
 pnpm install && pnpm sort-extensions
 git add extensions.toml .gitmodules extensions/synthpunk-theme
-git commit -m "Add synthpunk theme"
+git commit -m "Add Synthpunk theme"
 git push -u origin add-synthpunk-theme
 ```
 
-Then open a PR against `zed-industries/extensions` titled `Add synthpunk theme`. Test the extension locally first (Zed → Extensions → Install Dev Extension → select `themes/zed/`); their CONTRIBUTING.md states that untested submissions are closed.
+Open a PR against `zed-industries/extensions` titled `Add Synthpunk theme` (sentence case, no trailing punctuation, no conventional-commit prefix) with a human-written description and the template checkbox completed.
 
 **Subsequent versions:**
 
@@ -105,39 +138,52 @@ git checkout -b update-synthpunk-vX.Y.Z upstream/main
 git submodule update --init --recursive extensions/synthpunk-theme
 git -C extensions/synthpunk-theme fetch --tags
 git -C extensions/synthpunk-theme checkout vX.Y.Z
-# bump `version` under [synthpunk-theme] in extensions.toml to X.Y.Z
+# Update `version` under [synthpunk-theme] in extensions.toml to X.Y.Z
 pnpm install && pnpm sort-extensions
 git add extensions.toml .gitmodules extensions/synthpunk-theme
 git commit -m "Update synthpunk-theme to vX.Y.Z"
 git push -u origin update-synthpunk-vX.Y.Z
 ```
 
-The `version` in `extensions.toml` must exactly match the `version` in `themes/zed/extension.toml` at the pinned commit, and must not decrease.
+The `version` in `extensions.toml` must match `themes/zed/extension.toml` at the pinned commit and must not decrease.
 
-### Neovim (synthpunk.nvim)
+### Neovim (`synthpunk.nvim`)
 
 ```sh
 git checkout vX.Y.Z
 git clone git@github.com:slowdini/synthpunk.nvim.git /tmp/synthpunk.nvim
 cd /tmp/synthpunk.nvim
-rm -rf -- */
-cp -r /path/to/synthpunk/themes/neovim/* .
+git checkout -B main
+find . -maxdepth 1 -not -name '.git' -not -name '.' -exec rm -rf {} +
+cp -r /path/to/synthpunk/themes/neovim/. .
 git add -A
-git commit -m "chore: release vX.Y.Z"
-git tag vX.Y.Z
+git diff --cached --quiet || git commit -m "chore: release vX.Y.Z"
+git tag -f vX.Y.Z
 git push origin main
 git push origin vX.Y.Z
 ```
 
-## Release flow summary
+### WezTerm (`synthpunk.wezterm`)
 
-1. **Trigger**: Actions → "Release PR" workflow → Run with version `X.Y.Z`.
-2. **Bump**: `release-pr.yml` bumps all manifests, commits to `dev`, opens `dev → main` PR.
-3. **Review**: Replace the placeholder in the PR body with the release notes, including its `<!-- release-notes:todo -->` marker. While the marker is there, the release uses GitHub's auto-generated notes. Once **Test suite**, **Checks** and **Release guard** pass, merge into `main` with a merge commit: a squash or rebase would give `main` commits that `dev` doesn't have, and the next release PR would conflict. **Release guard** fails a PR into `main` that doesn't come from `dev` or a `hotfix/*` branch, or whose version isn't above the latest `vX.Y.Z` tag.
-4. **Auto-release**: `release.yml` on push to `main`:
-   - Tags `vX.Y.Z`, creates GitHub Release (notes from PR body or auto-generated).
-   - Builds all themes, uploads Starship + WezTerm files to the release.
-   - Builds VS Code VSIX, publishes to Marketplace/OpenVSX if configured.
-   - Splits `themes/neovim/` to `slowdini/synthpunk.nvim` if configured.
-5. **No back-sync**: `dev` doesn't need `main` merged back into it. `main` only gains merge commits, whose content `dev` already has. The exception is a `hotfix/*` branch merged straight into `main`: merge `main` into `dev` afterwards, so `dev` has the fix and its version.
-6. **Zed**: Open the PR against `zed-industries/extensions` by hand — see the Zed section above. This channel is never automated.
+```sh
+git checkout vX.Y.Z
+git clone git@github.com:slowdini/synthpunk.wezterm.git /tmp/synthpunk.wezterm
+cd /tmp/synthpunk.wezterm
+git checkout -B main
+find . -maxdepth 1 -not -name '.git' -not -name '.' -exec rm -rf {} +
+cp -r /path/to/synthpunk/themes/wezterm/. .
+git add -A
+git diff --cached --quiet || git commit -m "chore: release vX.Y.Z"
+git tag -f vX.Y.Z
+git push origin main
+git push origin vX.Y.Z
+```
+
+## Release Flow Summary
+
+1. **Trigger**: Actions -> **Release PR** workflow -> run with version `X.Y.Z`.
+2. **Bump**: `release-pr.yml` updates all locked manifests, commits to `dev`, and opens a `dev -> main` PR.
+3. **Review**: Replace the PR body placeholder with release notes (keeping `<!-- release-notes:todo -->` uses GitHub's auto-generated notes). Merge with a merge commit once **Test suite**, **Checks**, and **Release guard** pass.
+4. **Auto-release**: `release.yml` tags `vX.Y.Z`, creates the GitHub Release, builds all themes, uploads `.vsix`, Starship, and WezTerm assets to the release, publishes to VS Code Marketplace and OpenVSX when enabled, and syncs `themes/neovim/` and `themes/wezterm/` to `slowdini/synthpunk.nvim` and `slowdini/synthpunk.wezterm` when enabled.
+5. **No back-sync**: `dev` does not need `main` merged back unless a `hotfix/*` branch merged directly into `main`.
+6. **Zed**: Open the human-authored PR against `zed-industries/extensions` after `vX.Y.Z` is tagged.

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	VARIANT_DISPLAY_NAMES,
@@ -114,3 +115,118 @@ for (const variant of VARIANTS) {
 		});
 	});
 }
+
+const NVIM = process.env.NVIM_BIN ?? Bun.which("nvim");
+
+function runPluginLua(luaBody: string): Record<string, unknown> {
+	const dir = mkdtempSync(join(tmpdir(), "synthpunk-wezterm-lua-"));
+	const outFile = join(dir, "out.json");
+	const pluginPath = join(REPO_ROOT, "themes", "wezterm", "plugin", "init.lua");
+	const script = [
+		`local plugin_path = ${JSON.stringify(pluginPath)}`,
+		`local out_file = ${JSON.stringify(outFile)}`,
+		luaBody,
+		`local f = assert(io.open(out_file, "w"))`,
+		`f:write(vim.json.encode(result))`,
+		`f:close()`,
+	].join("\n");
+	try {
+		const proc = Bun.spawnSync(
+			[
+				NVIM as string,
+				"--headless",
+				"--clean",
+				"-c",
+				`lua ${script}`,
+				"-c",
+				"qa!",
+			],
+			{
+				stdout: "pipe",
+				stderr: "pipe",
+				env: { ...process.env, NVIM_LOG_FILE: join(dir, "nvim.log") },
+			},
+		);
+		if (proc.exitCode !== 0) {
+			throw new Error(
+				proc.stderr.toString() || `nvim exited with ${proc.exitCode}`,
+			);
+		}
+		return JSON.parse(readFileSync(outFile, "utf8")) as Record<string, unknown>;
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+describe("themes/wezterm plugin package", () => {
+	test("themes/wezterm/LICENSE exists and byte-matches root LICENSE", () => {
+		const licensePath = join(REPO_ROOT, "themes", "wezterm", "LICENSE");
+		expect(existsSync(licensePath)).toBe(true);
+		expect(readFileSync(licensePath)).toEqual(
+			readFileSync(join(REPO_ROOT, "LICENSE")),
+		);
+	});
+
+	test("themes/wezterm/plugin/init.lua exists", () => {
+		expect(
+			existsSync(join(REPO_ROOT, "themes", "wezterm", "plugin", "init.lua")),
+		).toBe(true);
+	});
+
+	describe.skipIf(!NVIM)("Lua execution of plugin/init.lua", () => {
+		test("registers all 4 schemes matching .toml files and defaults to Synthpunk Pastel Dark", () => {
+			const res = runPluginLua(`
+package.loaded["wezterm"] = { gui = { get_appearance = function() return "Dark" end } }
+local plugin = dofile(plugin_path)
+local config = {}
+plugin.apply_to_config(config)
+result = config
+`);
+			expect(res.color_scheme).toBe("Synthpunk Pastel Dark");
+			const schemes = res.color_schemes as Record<string, Table>;
+			for (const variant of VARIANTS) {
+				const displayName = VARIANT_DISPLAY_NAMES[variant];
+				const tomlColors = loadScheme(variant).colors as Table;
+				const luaScheme = schemes[displayName];
+				expect(luaScheme).toBeDefined();
+				expect(luaScheme.foreground).toBe(tomlColors.foreground);
+				expect(luaScheme.background).toBe(tomlColors.background);
+				expect(luaScheme.ansi).toEqual(tomlColors.ansi);
+				expect(luaScheme.brights).toEqual(tomlColors.brights);
+			}
+		});
+
+		test("respects explicit opts.variant", () => {
+			const res = runPluginLua(`
+package.loaded["wezterm"] = { gui = { get_appearance = function() return "Dark" end } }
+local plugin = dofile(plugin_path)
+local config = {}
+plugin.apply_to_config(config, { variant = "neon-light" })
+result = { color_scheme = config.color_scheme }
+`);
+			expect(res.color_scheme).toBe("Synthpunk Neon Light");
+		});
+
+		test("supports opts.sync with opts.family across Dark, Light, and nil wezterm.gui", () => {
+			const res = runPluginLua(`
+local function run_case(gui_stub)
+	package.loaded["wezterm"] = { gui = gui_stub }
+	local plugin = dofile(plugin_path)
+	local config = {}
+	plugin.apply_to_config(config, { sync = true, family = "neon" })
+	return config.color_scheme
+end
+result = {
+	dark = run_case({ get_appearance = function() return "Dark" end }),
+	light = run_case({ get_appearance = function() return "Light" end }),
+	nogui = run_case(nil),
+}
+`);
+			expect(res).toEqual({
+				dark: "Synthpunk Neon Dark",
+				light: "Synthpunk Neon Light",
+				nogui: "Synthpunk Neon Dark",
+			});
+		});
+	});
+});

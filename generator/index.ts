@@ -20,7 +20,12 @@ import {
 } from "./targets/neovim";
 import { generateStarshipToml } from "./targets/starship";
 import { generateVSCodeTheme } from "./targets/vscode";
-import { generateWeztermTheme, tomlStringify } from "./targets/wezterm";
+import {
+	generateWeztermTheme,
+	stringifyWeztermPluginLua,
+	tomlStringify,
+	type WeztermTheme,
+} from "./targets/wezterm";
 import { generateZedTheme } from "./targets/zed";
 import { loadTerminalMapping } from "./terminalMapping";
 import { VARIANT_DISPLAY_NAMES, VARIANTS, type VariantName } from "./types";
@@ -30,7 +35,8 @@ const PROJECT_DIR = path.resolve(import.meta.dir, "../");
 const PALETTE_DIR = path.join(PROJECT_DIR, "palette");
 const ZED_EXTENSION_DIR = path.join(PROJECT_DIR, "themes", "zed");
 const ZED_DIR = path.join(ZED_EXTENSION_DIR, "themes");
-const VSCODE_DIR = path.join(PROJECT_DIR, "themes", "vscode", "themes");
+const VSCODE_EXTENSION_DIR = path.join(PROJECT_DIR, "themes", "vscode");
+const VSCODE_DIR = path.join(VSCODE_EXTENSION_DIR, "themes");
 const WEZTERM_DIR = path.join(PROJECT_DIR, "themes", "wezterm");
 const STARSHIP_DIR = path.join(PROJECT_DIR, "themes", "starship");
 const NEOVIM_DIR = path.join(PROJECT_DIR, "themes", "neovim");
@@ -84,6 +90,14 @@ function generateAll() {
 		console.log(`Generated ${filePath}`);
 	}
 
+	const vscodeLicensePath = path.join(VSCODE_EXTENSION_DIR, "LICENSE");
+	fs.copyFileSync(path.join(PROJECT_DIR, "LICENSE"), vscodeLicensePath);
+	console.log(`Generated ${vscodeLicensePath}`);
+
+	const vscodeIconPath = path.join(VSCODE_EXTENSION_DIR, "icon.png");
+	fs.copyFileSync(path.join(PROJECT_DIR, "assets", "icon.png"), vscodeIconPath);
+	console.log(`Generated ${vscodeIconPath}`);
+
 	// Generate Zed themes
 	ensureDir(ZED_DIR);
 
@@ -134,8 +148,9 @@ function generateAll() {
 	fs.copyFileSync(path.join(PROJECT_DIR, "LICENSE"), zedLicensePath);
 	console.log(`Generated ${zedLicensePath}`);
 
-	// Generate WezTerm themes
+	// Generate WezTerm themes and plugin
 	ensureDir(WEZTERM_DIR);
+	const weztermThemes = {} as Record<VariantName, WeztermTheme>;
 	for (const variant of VARIANTS) {
 		const palette = loadPalette(PALETTE_DIR, variant);
 		const weztermTheme = generateWeztermTheme(
@@ -144,12 +159,20 @@ function generateAll() {
 			uiMapping,
 			terminalMapping,
 		);
+		weztermThemes[variant] = weztermTheme;
 		const toml = tomlStringify(VARIANT_DISPLAY_NAMES[variant], weztermTheme);
 		const fileName = VARIANT_WEZTERM_FILE[variant];
 		const filePath = path.join(WEZTERM_DIR, fileName);
 		fs.writeFileSync(filePath, toml);
 		console.log(`Generated ${filePath}`);
 	}
+	writeGenerated(
+		path.join(WEZTERM_DIR, "plugin", "init.lua"),
+		stringifyWeztermPluginLua(weztermThemes),
+	);
+	const weztermLicensePath = path.join(WEZTERM_DIR, "LICENSE");
+	fs.copyFileSync(path.join(PROJECT_DIR, "LICENSE"), weztermLicensePath);
+	console.log(`Generated ${weztermLicensePath}`);
 
 	// Generate Starship theme
 	const starshipPalettes: Record<
@@ -211,6 +234,10 @@ function generateAll() {
 		console.log(`Generated ${filePath}`);
 	}
 
+	const neovimLicensePath = path.join(NEOVIM_DIR, "LICENSE");
+	fs.copyFileSync(path.join(PROJECT_DIR, "LICENSE"), neovimLicensePath);
+	console.log(`Generated ${neovimLicensePath}`);
+
 	generateClaudePlugin();
 }
 
@@ -271,9 +298,18 @@ function generateClaudePlugin() {
 		);
 	}
 
+	const claudeLicensePath = path.join(CLAUDE_PLUGIN_DIR, "LICENSE");
+	fs.copyFileSync(path.join(PROJECT_DIR, "LICENSE"), claudeLicensePath);
+	console.log(`Generated ${claudeLicensePath}`);
+
 	writeJson(
 		path.join(CLAUDE_MARKETPLACE_DIR, "marketplace.json"),
-		claudeMarketplaceManifest("./themes/claude"),
+		claudeMarketplaceManifest({
+			source: "git-subdir",
+			url: "slowdini/synthpunk",
+			path: "themes/claude",
+			ref: "main",
+		}),
 	);
 }
 

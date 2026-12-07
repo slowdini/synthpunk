@@ -60,22 +60,23 @@ jobs:
       - name: Run tests
         run: bun test --pass-with-no-tests
 
-      - name: Upload Group 2 files to release
+      - name: Build VS Code VSIX
+        run: |
+          cd themes/vscode
+          npx --yes @vscode/vsce package -o "../../synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix"
+
+      - name: Upload release files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.tag-and-release.outputs.tag }}
         run: |
           gh release upload "$TAG" \
+            "synthpunk-$TAG.vsix" \
             themes/starship/starship.toml \
             themes/wezterm/synthpunk-pastel-dark.toml \
             themes/wezterm/synthpunk-pastel-light.toml \
             themes/wezterm/synthpunk-neon-dark.toml \
             themes/wezterm/synthpunk-neon-light.toml
-
-      - name: Build VS Code VSIX
-        run: |
-          cd themes/vscode
-          npx --yes @vscode/vsce package -o "../../synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix"
 
       - name: Upload VSIX as workflow artifact
         uses: actions/upload-artifact@v7
@@ -85,29 +86,42 @@ jobs:
 
   publish-vscode:
     name: Publish to VS Code Marketplace
-    needs: build-artifacts
+    needs: [build-artifacts, tag-and-release]
     if: vars.PUBLISH_VSCODE == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: synthpunk-vsix
 
       - name: Publish to VS Code Marketplace
-        run: npx --yes @vscode/vsce publish --package-path synthpunk-*.vsix -p ${{ secrets.VS_MARKETPLACE_TOKEN }}
+        run: npx --yes @vscode/vsce publish --packagePath "synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix" --oidc
 
   publish-openvsx:
     name: Publish to OpenVSX
-    needs: build-artifacts
+    needs: [build-artifacts, tag-and-release]
     if: vars.PUBLISH_OPENVSX == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: synthpunk-vsix
 
       - name: Publish to OpenVSX
-        run: npx --yes ovsx publish synthpunk-*.vsix -p ${{ secrets.OVSX_TOKEN }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_TOKEN }}
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx publish "synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix" -p "$OVSX_PAT"
+          else
+            npx --yes ovsx publish "synthpunk-${{ needs.tag-and-release.outputs.tag }}.vsix" --trusted-publishing
+          fi
 
   publish-neovim:
     name: Publish to synthpunk.nvim repo
@@ -124,24 +138,63 @@ jobs:
         env:
           SSH_DEPLOY_KEY: ${{ secrets.SYNTHPUNK_NVIM_DEPLOY_KEY }}
         run: |
-          mkdir -p ~/.ssh
-          echo "$SSH_DEPLOY_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan github.com >> ~/.ssh/known_hosts
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key" git clone git@github.com:slowdini/synthpunk.nvim.git /tmp/synthpunk.nvim
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_DEPLOY_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          ssh-keyscan github.com >> "$HOME/.ssh/known_hosts"
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key" git clone git@github.com:slowdini/synthpunk.nvim.git /tmp/synthpunk.nvim
 
       - name: Copy neovim files and push
         env:
           TAG: ${{ needs.tag-and-release.outputs.tag }}
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/deploy_key
         run: |
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key"
           cd /tmp/synthpunk.nvim
+          git checkout -B main
           find . -maxdepth 1 -not -name '.git' -not -name '.' -exec rm -rf {} +
-          cp -r "$GITHUB_WORKSPACE/themes/neovim/"* .
+          cp -r "$GITHUB_WORKSPACE/themes/neovim/." .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: release $TAG"
-          git tag "$TAG"
+          git diff --cached --quiet || git commit -m "chore: release $TAG"
+          git tag -f "$TAG"
+          git push origin main
+          git push origin "$TAG"
+
+  publish-wezterm:
+    name: Publish to synthpunk.wezterm repo
+    needs: [build-artifacts, tag-and-release]
+    if: vars.PUBLISH_WEZTERM == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tag-and-release.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Clone synthpunk.wezterm
+        env:
+          SSH_DEPLOY_KEY: ${{ secrets.SYNTHPUNK_WEZTERM_DEPLOY_KEY }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_DEPLOY_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          ssh-keyscan github.com >> "$HOME/.ssh/known_hosts"
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key" git clone git@github.com:slowdini/synthpunk.wezterm.git /tmp/synthpunk.wezterm
+
+      - name: Copy wezterm files and push
+        env:
+          TAG: ${{ needs.tag-and-release.outputs.tag }}
+        run: |
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key"
+          cd /tmp/synthpunk.wezterm
+          git checkout -B main
+          find . -maxdepth 1 -not -name '.git' -not -name '.' -exec rm -rf {} +
+          cp -r "$GITHUB_WORKSPACE/themes/wezterm/." .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: release $TAG"
+          git tag -f "$TAG"
           git push origin main
           git push origin "$TAG"

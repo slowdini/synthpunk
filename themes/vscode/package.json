@@ -5,6 +5,15 @@
 	"version": "0.1.6",
 	"publisher": "synthpunk",
 	"license": "MIT",
+	"icon": "icon.png",
+	"galleryBanner": {
+		"color": "#1E1028",
+		"theme": "dark"
+	},
+	"homepage": "https://github.com/slowdini/synthpunk#readme",
+	"bugs": {
+		"url": "https://github.com/slowdini/synthpunk/issues"
+	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/slowdini/synthpunk"

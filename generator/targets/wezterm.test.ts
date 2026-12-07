@@ -5,7 +5,11 @@ import { loadPalette } from "../palette";
 import { loadTerminalMapping } from "../terminalMapping";
 import type { VariantName } from "../types";
 import { loadUIMapping } from "../uiMapping";
-import { generateWeztermTheme, tomlStringify } from "./wezterm";
+import {
+	generateWeztermTheme,
+	stringifyWeztermPluginLua,
+	tomlStringify,
+} from "./wezterm";
 
 // ANSI slots that carry chromatic foreground text (red, green, yellow, blue,
 // magenta, cyan). Indices 0 (black) and 7 (white) are structural and excluded.
@@ -248,5 +252,44 @@ describe("tomlStringify", () => {
 		const toml = tomlStringify("Synthpunk Pastel Dark", theme);
 
 		expect(toml.startsWith("# Synthpunk Pastel Dark")).toBe(true);
+	});
+});
+
+describe("stringifyWeztermPluginLua", () => {
+	test("generates M.schemes and M.apply_to_config covering all four variants", () => {
+		const variants = [
+			"pastel-dark",
+			"pastel-light",
+			"neon-dark",
+			"neon-light",
+		] as const;
+		const themes = Object.fromEntries(
+			variants.map((variant) => {
+				const { palette, uiMapping, terminalMapping } = loadFixtures(variant);
+				return [
+					variant,
+					generateWeztermTheme(variant, palette, uiMapping, terminalMapping),
+				];
+			}),
+		) as Record<
+			(typeof variants)[number],
+			ReturnType<typeof generateWeztermTheme>
+		>;
+
+		const lua = stringifyWeztermPluginLua(themes);
+
+		expect(lua).toContain("M.schemes");
+		expect(lua).toContain("function M.apply_to_config");
+		for (const variant of variants) {
+			expect(lua).toContain(`["${variant}"]`);
+		}
+		for (const displayName of [
+			"Synthpunk Pastel Dark",
+			"Synthpunk Pastel Light",
+			"Synthpunk Neon Dark",
+			"Synthpunk Neon Light",
+		]) {
+			expect(lua).toContain(`"${displayName}"`);
+		}
 	});
 });
