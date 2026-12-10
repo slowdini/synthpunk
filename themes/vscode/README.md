@@ -1,27 +1,26 @@
-# Synthpunk — VSCode Theme Extension
+# Synthpunk
 
-High-energy synthwave-inspired color themes for VSCode.
+High-energy synthwave-inspired color themes for VS Code, with two families — **Pastel** and **Neon** — each in dark and light variants.
 
-## Theme Families
+![Synthpunk — all four variants](https://raw.githubusercontent.com/slowdini/synthpunk/main/assets/hero.png)
 
-### Synthpunk Pastel
+## Variants
 
 - **Synthpunk Pastel Dark** — Deep purple synthwave aesthetic
-- **Synthpunk Pastel Light** — Warm peachy/pink light variant
-
-### Synthpunk Neon
-
+- **Synthpunk Pastel Light** — Warm peach and pink daylight palette
 - **Synthpunk Neon Dark** — Electric vaporwave neon on deep purple-black
-- **Synthpunk Neon Light** — Experimental holographic iridescence
+- **Synthpunk Neon Light** — Bright holographic iridescence
 
-## Local Development
+## Screenshots
 
-To test this extension locally in VSCode:
+| Neon Dark | Neon Light |
+| --------- | ---------- |
+| ![Synthpunk Neon Dark in VS Code](https://raw.githubusercontent.com/slowdini/synthpunk/main/assets/vscode-neon-dark.png) | ![Synthpunk Neon Light in VS Code](https://raw.githubusercontent.com/slowdini/synthpunk/main/assets/vscode-neon-light.png) |
 
-1. Copy or symlink this directory to `~/.vscode/extensions/synthpunk-0.1.0`
-2. Restart VSCode
-3. Select your preferred theme from the Command Palette: `Preferences: Color Theme`
+## Activation
 
-## Theme Generation
+Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`), run **`Preferences: Color Theme`**, and select one of the four Synthpunk variants.
 
-Themes are generated from palette source files. Do not edit theme files directly — run `bun run build` from the repo root.
+## Other Editors & Tools
+
+Synthpunk also ships themes for **Zed**, **Neovim**, **WezTerm**, **Starship**, and **Claude Code** from the same palette source at [github.com/slowdini/synthpunk](https://github.com/slowdini/synthpunk).

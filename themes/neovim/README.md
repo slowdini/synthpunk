@@ -1,6 +1,6 @@
 # Synthpunk for Neovim
 
-A Neovim colorscheme generated from the [Synthpunk](https://github.com/slowdini/synthpunk) palette.
+A Neovim colorscheme generated from the [Synthpunk](https://github.com/slowdini/synthpunk) palette, with Tree-sitter, LSP, diagnostic, and terminal highlight support.
 
 ## Variants
 
@@ -11,26 +11,42 @@ A Neovim colorscheme generated from the [Synthpunk](https://github.com/slowdini/
 
 ## Installation
 
-### From this repository
+### lazy.nvim
 
-The colorscheme files are plain Lua — no plugin manager required:
+```lua
+{
+	"slowdini/synthpunk.nvim",
+	lazy = false,
+	priority = 1000,
+	config = function()
+		vim.cmd.colorscheme("synthpunk-pastel-dark")
+	end,
+}
+```
 
-```bash
+### Neovim 0.12 (`vim.pack`)
+
+```lua
+vim.pack.add({ "https://github.com/slowdini/synthpunk.nvim" })
+vim.cmd.colorscheme("synthpunk-pastel-dark")
+```
+
+### Manual Copy
+
+Copy `colors/` and `lua/` into your Neovim configuration directory without a plugin manager:
+
+```sh
 git clone https://github.com/slowdini/synthpunk /tmp/synthpunk
 cp -r /tmp/synthpunk/themes/neovim/colors /tmp/synthpunk/themes/neovim/lua ~/.config/nvim/
 ```
 
-Then in your Neovim config:
+Then activate a variant in `init.lua`:
 
 ```lua
-vim.cmd("colorscheme synthpunk-pastel-dark")
+vim.cmd.colorscheme("synthpunk-pastel-dark")
 ```
-
-### Lazy.nvim
-
-The standalone [`slowdini/synthpunk.nvim`](https://github.com/slowdini/synthpunk.nvim) mirror is not published yet — until it is, use the manual install above.
 
 ## Requirements
 
 - Neovim >= 0.8 (for `vim.api.nvim_set_hl`)
-- `termguicolors` enabled (set automatically)
+- `termguicolors` enabled (set automatically by the colorscheme)

@@ -23,7 +23,21 @@ In the Claude desktop app, click **+** next to the prompt box, then **Plugins**.
 
 A plugin installed at the user scope from a terminal also loads in the desktop app's local sessions.
 
-> **Note:** The plugin installs from this repository's default branch, `dev`, so it can include changes that aren't in a release yet.
+## Updates
+
+The plugin installs from `main` (the latest release on the [Releases page](https://github.com/slowdini/synthpunk/releases)).
+
+Claude Code does not auto-update plugins from third-party marketplaces unless enabled in `/plugin` → **Marketplaces**. To update manually from a shell:
+
+```sh
+claude plugin update synthpunk@synthpunk
+```
+
+To test an unreleased local checkout from a terminal, pass `--plugin-dir`:
+
+```sh
+claude --plugin-dir /path/to/synthpunk/themes/claude
+```
 
 ## The Desktop look
 
@@ -53,9 +67,12 @@ The terminal draws the background, so pair each CLI theme with the matching Synt
 | Path | Contents |
 |------|----------|
 | `.claude-plugin/plugin.json` | Manifest, including the **Look** option |
+| `LICENSE` | MIT license |
 | `hooks/register.ts` | Sets the look at session start |
 | `hooks/looks.ts` | Each look's resolved palette |
 | `hooks/register.test.ts` | The hooks module's test. Run it with `claude plugin test themes/claude` |
 | `themes/*.json` | The four CLI themes |
+
+Keep `package.json` out of `themes/claude/`: Claude Code runs `npm ci` (including `devDependencies`) inside any installed plugin that contains one.
 
 Every file except this README is generated. Run `bun run build` from the repository root to regenerate it.

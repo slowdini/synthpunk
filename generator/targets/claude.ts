@@ -164,8 +164,13 @@ export function claudePluginManifest(version: string) {
 	};
 }
 
+/** A marketplace plugin source: relative path string or git-subdir pin. */
+export type ClaudePluginSource =
+	| string
+	| { source: "git-subdir"; url: string; path: string; ref: string };
+
 /** The repository's `.claude-plugin/marketplace.json`, listing the plugin. */
-export function claudeMarketplaceManifest(pluginSource: string) {
+export function claudeMarketplaceManifest(pluginSource: ClaudePluginSource) {
 	return {
 		name: "synthpunk",
 		description:

@@ -185,12 +185,18 @@ describe("claudePluginManifest", () => {
 });
 
 describe("claudeMarketplaceManifest", () => {
-	test("describes the marketplace and lists the plugin at its folder", () => {
-		const marketplace = claudeMarketplaceManifest("./themes/claude");
+	test("describes the marketplace and pins the plugin source to main via git-subdir", () => {
+		const source = {
+			source: "git-subdir",
+			url: "slowdini/synthpunk",
+			path: "themes/claude",
+			ref: "main",
+		} as const;
+		const marketplace = claudeMarketplaceManifest(source);
 		expect(marketplace.description.length).toBeGreaterThan(0);
 		expect(marketplace.owner).toEqual(claudePluginManifest("").author);
 		expect(marketplace.plugins).toEqual([
-			expect.objectContaining({ name: "synthpunk", source: "./themes/claude" }),
+			expect.objectContaining({ name: "synthpunk", source }),
 		]);
 	});
 });

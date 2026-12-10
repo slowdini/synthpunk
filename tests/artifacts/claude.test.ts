@@ -198,19 +198,39 @@ describe("plugin manifests", () => {
 		expect(Object.keys(LOOKS)).toContain(variant.default as string);
 	});
 
-	test("the repository's marketplace lists the plugin at its folder", () => {
+	test("the repository's marketplace pins the plugin to main via git-subdir", () => {
 		const marketplace = readJson(
 			REPO_ROOT,
 			".claude-plugin",
 			"marketplace.json",
 		);
-		const plugins = marketplace.plugins as { name: string; source: string }[];
+		const plugins = marketplace.plugins as {
+			name: string;
+			source: unknown;
+		}[];
 		expect(plugins).toHaveLength(1);
 		expect(plugins[0].name).toBe(manifest.name as string);
+		expect(plugins[0].source).toEqual({
+			source: "git-subdir",
+			url: "slowdini/synthpunk",
+			path: "themes/claude",
+			ref: "main",
+		});
 		expect(
 			existsSync(
-				join(REPO_ROOT, plugins[0].source, ".claude-plugin", "plugin.json"),
+				join(REPO_ROOT, "themes/claude", ".claude-plugin", "plugin.json"),
 			),
 		).toBe(true);
+	});
+
+	test("includes LICENSE matching the repository root", () => {
+		expect(existsSync(join(PLUGIN_DIR, "LICENSE"))).toBe(true);
+		expect(readFileSync(join(PLUGIN_DIR, "LICENSE"))).toEqual(
+			readFileSync(join(REPO_ROOT, "LICENSE")),
+		);
+	});
+
+	test("keeps package.json out of themes/claude so installs do not run npm ci", () => {
+		expect(existsSync(join(PLUGIN_DIR, "package.json"))).toBe(false);
 	});
 });

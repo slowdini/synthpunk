@@ -10,7 +10,7 @@ Synthpunk is a synthwave-inspired color scheme that ships as themes for multiple
   - `vscode/` — VS Code extension package
   - `zed/` — Zed extension package
   - `neovim/` — Neovim colorscheme (Lua)
-  - `wezterm/` — WezTerm color scheme files (TOML)
+  - `wezterm/` — WezTerm plugin and color scheme files (Lua and TOML)
   - `starship/` — Starship prompt config (TOML)
   - `claude/` — Claude Code plugin: the desktop app's look (a mod's hooks module) and CLI `/theme` files. The repository's `.claude-plugin/marketplace.json`, also generated, lists it. Run its own test with `claude plugin test themes/claude`; `bun test` skips it (see `bunfig.toml`)
 - `generator/vendor/` — `makeColors` from Claude Code's plugin-authoring skill, copied unchanged; see its README to update it
