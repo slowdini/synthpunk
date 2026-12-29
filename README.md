@@ -6,7 +6,7 @@
 
 # Synthpunk
 
-High-energy synthwave-inspired color themes with two families — **Pastel** and **Neon** — each with dark and light variants. For VS Code, Zed, Neovim, WezTerm, and Starship.
+High-energy synthwave-inspired color themes with two families — **Pastel** and **Neon** — each with dark and light variants. For VS Code, Zed, Neovim, WezTerm, Starship, Claude Code, ChatGPT desktop, and the Codex CLI.
 
 Find all the colors for every variant in [`palette/`](palette/).
 
@@ -65,7 +65,7 @@ Screenshots of the Neon variants in VS Code and the Pastel variants in Zed (clic
 
 ## Installation
 
-The VS Code and Zed extensions are **not yet on their marketplaces** (listings are coming soon) — for now, install them as developer extensions from a clone of this repo. The WezTerm and Starship configs download directly from [GitHub releases](https://github.com/slowdini/synthpunk/releases).
+The VS Code and Zed extensions are **not yet on their marketplaces** (listings are coming soon) — for now, install them as developer extensions from a clone of this repo. Download individual files for WezTerm, Starship, ChatGPT desktop, and the Codex CLI from [GitHub releases](https://github.com/slowdini/synthpunk/releases).
 
 For VS Code, Zed, and Neovim, start by cloning the repo:
 
@@ -134,6 +134,26 @@ One plugin paints the Claude desktop app in Synthpunk Pastel or Neon, and adds t
 In the desktop app, click **+** next to the prompt box, then **Plugins**. Choose **Add marketplace**, enter `slowdini/synthpunk`, then choose **Add plugin**.
 
 The plugin's **Look** option chooses Pastel or Neon for the desktop app. In the terminal, run `/theme` and pick a Synthpunk entry, then pair it with the matching terminal theme. See [`themes/claude/README.md`](themes/claude/README.md) for details.
+
+### ChatGPT desktop
+
+Under **Settings → Appearance**, use **Copy theme** to save your current theme first. Synthpunk sets the UI and code fonts to the app defaults and uses the built-in Rose Pine preset for syntax highlighting.
+
+Copy a [Synthpunk import string](themes/chatgpt/README.md) and paste it into **Import** for the matching light or dark theme. Import both variants of a family and select **System** to switch automatically. Reimport the strings to pick up palette updates.
+
+### Codex CLI
+
+To install all four [TextMate themes](themes/codex/), run these commands at the root of a Synthpunk clone.
+
+```sh
+theme_dir="${CODEX_HOME:-$HOME/.codex}/themes"
+mkdir -p "$theme_dir"
+cp themes/codex/synthpunk-*.tmTheme "$theme_dir/"
+```
+
+Or download individual `.tmTheme` files from [GitHub releases](https://github.com/slowdini/synthpunk/releases) into the same directory. In a new Codex session, run `/theme` and choose a variant such as `synthpunk-pastel-dark`.
+
+The CLI uses the theme for code and diffs. Pair it with the matching [terminal color scheme](themes/wezterm/README.md) for the background. Use a truecolor terminal for the closest match.
 
 ## Development
 

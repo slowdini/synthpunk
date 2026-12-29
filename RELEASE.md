@@ -136,7 +136,7 @@ git push origin vX.Y.Z
 3. **Review**: Replace the placeholder in the PR body with the release notes, including its `<!-- release-notes:todo -->` marker. While the marker is there, the release uses GitHub's auto-generated notes. Once **Test suite**, **Checks** and **Release guard** pass, merge into `main` with a merge commit: a squash or rebase would give `main` commits that `dev` doesn't have, and the next release PR would conflict. **Release guard** fails a PR into `main` that doesn't come from `dev` or a `hotfix/*` branch, or whose version isn't above the latest `vX.Y.Z` tag.
 4. **Auto-release**: `release.yml` on push to `main`:
    - Tags `vX.Y.Z`, creates GitHub Release (notes from PR body or auto-generated).
-   - Builds all themes, uploads Starship + WezTerm files to the release.
+   - Builds all themes and uploads Starship and WezTerm configs, ChatGPT desktop import strings (`.txt`) and Codex CLI themes (`.tmTheme`) to the release.
    - Builds VS Code VSIX, publishes to Marketplace/OpenVSX if configured.
    - Splits `themes/neovim/` to `slowdini/synthpunk.nvim` if configured.
 5. **No back-sync**: `dev` doesn't need `main` merged back into it. `main` only gains merge commits, whose content `dev` already has. The exception is a `hotfix/*` branch merged straight into `main`: merge `main` into `dev` afterwards, so `dev` has the fix and its version.
