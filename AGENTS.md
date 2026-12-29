@@ -13,6 +13,8 @@ Synthpunk is a synthwave-inspired color scheme that ships as themes for multiple
   - `wezterm/` — WezTerm color scheme files (TOML)
   - `starship/` — Starship prompt config (TOML)
   - `claude/` — Claude Code plugin: the desktop app's look (a mod's hooks module) and CLI `/theme` files. The repository's `.claude-plugin/marketplace.json`, also generated, lists it. Run its own test with `claude plugin test themes/claude`; `bun test` skips it (see `bunfig.toml`)
+  - `chatgpt/` — ChatGPT desktop import strings and a generated README with copyable variants
+  - `codex/` — TextMate themes for the Codex CLI's `/theme` picker
 - `generator/vendor/` — `makeColors` from Claude Code's plugin-authoring skill, copied unchanged; see its README to update it
 - `scripts/` — release and review tooling (version bumping, legibility review sheet)
 - `tests/` — cross-target tests: version lockstep, and `tests/artifacts/`, which load each generated theme file the way its tool does and check its structure and legibility (the Neovim tests need `nvim`; set `NVIM_BIN` to pick a binary)

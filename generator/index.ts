@@ -3,6 +3,7 @@ import path from "node:path";
 import { loadClaudeMapping } from "./claudeMapping";
 import { loadPalette } from "./palette";
 import { loadFontStyles, loadScopes, loadSyntaxMapping } from "./syntaxMapping";
+import { chatGPTReadme, generateChatGPTTheme } from "./targets/chatgpt";
 import {
 	CLAUDE_LOOKS,
 	claudeMarketplaceManifest,
@@ -13,6 +14,7 @@ import {
 	REGISTER_TEST_MODULE,
 	stringifyLooksModule,
 } from "./targets/claude";
+import { generateCodexTheme } from "./targets/codex";
 import {
 	generateNeovimPalette,
 	stringifyNeovimColorsFile,
@@ -38,6 +40,8 @@ const NEOVIM_COLORS_DIR = path.join(NEOVIM_DIR, "colors");
 const NEOVIM_LUA_DIR = path.join(NEOVIM_DIR, "lua", "synthpunk");
 const CLAUDE_PLUGIN_DIR = path.join(PROJECT_DIR, "themes", "claude");
 const CLAUDE_MARKETPLACE_DIR = path.join(PROJECT_DIR, ".claude-plugin");
+const CHATGPT_DIR = path.join(PROJECT_DIR, "themes", "chatgpt");
+const CODEX_DIR = path.join(PROJECT_DIR, "themes", "codex");
 
 const VARIANT_VSCODE_FILE: Record<VariantName, string> = {
 	"pastel-dark": "synthpunk-pastel-dark-color-theme.json",
@@ -212,6 +216,24 @@ function generateAll() {
 	}
 
 	generateClaudePlugin();
+
+	const desktopThemes = {} as Record<VariantName, string>;
+	for (const variant of VARIANTS) {
+		const palette = loadPalette(PALETTE_DIR, variant);
+		desktopThemes[variant] = generateChatGPTTheme(variant, palette, uiMapping);
+		writeGenerated(
+			path.join(CHATGPT_DIR, `synthpunk-${variant}.txt`),
+			`${desktopThemes[variant]}\n`,
+		);
+		writeGenerated(
+			path.join(CODEX_DIR, `synthpunk-${variant}.tmTheme`),
+			generateCodexTheme(variant, palette, uiMapping, syntaxMapping, scopes),
+		);
+	}
+	writeGenerated(
+		path.join(CHATGPT_DIR, "README.md"),
+		chatGPTReadme(desktopThemes),
+	);
 }
 
 function writeGenerated(filePath: string, content: string) {

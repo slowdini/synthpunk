@@ -11,6 +11,7 @@
 		"@types/node": "^26.6.11",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.6.3",
+		"plist": "^6.0.2",
 		"typescript": "^7.0.2"
 	},
 	"scripts": {

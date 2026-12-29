@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>name</key>
+		<string>Synthpunk Pastel Dark</string>
+		<key>settings</key>
+		<array>
+			<dict>
+				<key>settings</key>
+				<dict>
+					<key>background</key>
+					<string>#1E1028</string>
+					<key>foreground</key>
+					<string>#F0E0F0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Comment</string>
+				<key>scope</key>
+				<string>comment, comment.block, comment.line, comment.line.double-slash, comment.line.number-sign, comment.triple-slash</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7D628E</string>
+					<key>fontStyle</key>
+					<string>italic</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>String</string>
+				<key>scope</key>
+				<string>string, string.quoted.double, string.quoted.single, string.quoted.triple, string.unquoted, string.regexp</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7FD7B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>String Escape</string>
+				<key>scope</key>
+				<string>constant.character.escape, constant.character.escape.backslash</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7FD7B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Number</string>
+				<key>scope</key>
+				<string>constant.numeric, constant.numeric.float, constant.numeric.integer, constant.numeric.hex, constant.numeric.octal, constant.numeric.binary</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFA07A</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Boolean</string>
+				<key>scope</key>
+				<string>constant.language.boolean, constant.language.true, constant.language.false</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFA07A</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Constant</string>
+				<key>scope</key>
+				<string>constant, constant.language, constant.language.null, constant.language.undefined, constant.language.nan</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFA07A</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Keyword</string>
+				<key>scope</key>
+				<string>keyword, keyword.control, keyword.control.import, keyword.control.from, keyword.control.export, keyword.control.return, keyword.control.flow, keyword.control.conditional, keyword.control.loop</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF9BB6</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Keyword Operator</string>
+				<key>scope</key>
+				<string>keyword.operator, keyword.operator.arithmetic, keyword.operator.assignment, keyword.operator.comparison, keyword.operator.logical, keyword.operator.new, keyword.operator.expression</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#D48BA0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Storage Type</string>
+				<key>scope</key>
+				<string>storage.type, storage.type.class, storage.type.enum, storage.type.interface, storage.type.struct, storage.type.function, storage.type.method</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFA07A</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Storage Modifier</string>
+				<key>scope</key>
+				<string>storage.modifier, storage.modifier.async, storage.modifier.const, storage.modifier.static, storage.modifier.abstract, storage.modifier.readonly, storage.modifier.mutable, storage.modifier.private, storage.modifier.public, storage.modifier.protected</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#C49BFF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Function</string>
+				<key>scope</key>
+				<string>entity.name.function, support.function, meta.function-call, meta.method-call</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#8BA4FF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Method</string>
+				<key>scope</key>
+				<string>entity.name.function.member, meta.method</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7AC8FF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Constructor</string>
+				<key>scope</key>
+				<string>entity.name.function.constructor, entity.name.type.class</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#8BA4FF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Variable</string>
+				<key>scope</key>
+				<string>variable, variable.other, variable.other.member, variable.other.object, variable.other.constant, meta.var</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#F0E0F0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Parameter</string>
+				<key>scope</key>
+				<string>variable.parameter, entity.name.variable.parameter</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#D48BA0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Property</string>
+				<key>scope</key>
+				<string>variable.other.property, entity.name.variable.member, meta.property</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#5ED4E0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Attribute</string>
+				<key>scope</key>
+				<string>entity.other.attribute, meta.attribute, decorator, meta.decorator</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7AA8C0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Type</string>
+				<key>scope</key>
+				<string>entity.name.type, entity.name.type.class, entity.name.type.enum, entity.name.type.interface, entity.name.type.struct, support.type, support.class, entity.name.type.alias</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFA07A</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Namespace</string>
+				<key>scope</key>
+				<string>entity.name.namespace, entity.name.module, entity.name.package</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF9BB6</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Tag</string>
+				<key>scope</key>
+				<string>entity.name.tag, entity.name.tag.html, entity.name.tag.xml, entity.name.tag.jsx</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7FD7B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Attribute Name (HTML/JSX)</string>
+				<key>scope</key>
+				<string>entity.other.attribute-name, entity.other.attribute-name.html, entity.other.attribute-name.xml, entity.other.attribute-name.jsx, entity.other.attribute-name.css</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFE4B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Selector</string>
+				<key>scope</key>
+				<string>entity.name.selector, meta.selector</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFE4B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Punctuation</string>
+				<key>scope</key>
+				<string>punctuation, punctuation.terminator, punctuation.separator, punctuation.separator.colon, punctuation.separator.comma, punctuation.separator.dot, punctuation.separator.arrow, punctuation.separator.key-value, punctuation.section</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#F0E0F0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Bracket</string>
+				<key>scope</key>
+				<string>punctuation.section.brackets, punctuation.section.parens, punctuation.section.braces, meta.brace, punctuation.definition.brackets, punctuation.definition.parens, punctuation.definition.braces</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#F0E0F0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Operator</string>
+				<key>scope</key>
+				<string>keyword.operator, keyword.operator.arithmetic, keyword.operator.assignment, keyword.operator.comparison, keyword.operator.logical</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#D48BA0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Preprocessor</string>
+				<key>scope</key>
+				<string>keyword.control.directive, meta.preprocessor, meta.preprocessor.directive, keyword.control.preprocessor</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF9BB6</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>URL/Link</string>
+				<key>scope</key>
+				<string>string.other.link, markup.underline.link, constant.other.reference.link</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#8BA4FF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Heading</string>
+				<key>scope</key>
+				<string>markup.heading, entity.name.section, heading</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFE4B5</string>
+					<key>fontStyle</key>
+					<string>bold</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Bold</string>
+				<key>scope</key>
+				<string>markup.bold</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FFE4B5</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Italic</string>
+				<key>scope</key>
+				<string>markup.italic</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#8BA4FF</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Deprecated</string>
+				<key>scope</key>
+				<string>markup.strikethrough, meta.deprecated</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF5470</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>name</key>
+				<string>Invalid</string>
+				<key>scope</key>
+				<string>invalid, invalid.illegal, invalid.deprecated</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF5470</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>scope</key>
+				<string>markup.inline.raw.string.markdown, markup.raw.inline.markdown</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#5ED4E0</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>scope</key>
+				<string>markup.inserted</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#7FD7B5</string>
+					<key>background</key>
+					<string>#282436</string>
+				</dict>
+			</dict>
+			<dict>
+				<key>scope</key>
+				<string>markup.deleted</string>
+				<key>settings</key>
+				<dict>
+					<key>foreground</key>
+					<string>#FF5470</string>
+					<key>background</key>
+					<string>#35172F</string>
+				</dict>
+			</dict>
+		</array>
+	</dict>
+</plist>

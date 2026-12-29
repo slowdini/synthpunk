@@ -60,7 +60,7 @@ jobs:
       - name: Run tests
         run: bun test --pass-with-no-tests
 
-      - name: Upload Group 2 files to release
+      - name: Upload downloadable themes to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.tag-and-release.outputs.tag }}
@@ -70,7 +70,15 @@ jobs:
             themes/wezterm/synthpunk-pastel-dark.toml \
             themes/wezterm/synthpunk-pastel-light.toml \
             themes/wezterm/synthpunk-neon-dark.toml \
-            themes/wezterm/synthpunk-neon-light.toml
+            themes/wezterm/synthpunk-neon-light.toml \
+            themes/chatgpt/synthpunk-pastel-dark.txt \
+            themes/chatgpt/synthpunk-pastel-light.txt \
+            themes/chatgpt/synthpunk-neon-dark.txt \
+            themes/chatgpt/synthpunk-neon-light.txt \
+            themes/codex/synthpunk-pastel-dark.tmTheme \
+            themes/codex/synthpunk-pastel-light.tmTheme \
+            themes/codex/synthpunk-neon-dark.tmTheme \
+            themes/codex/synthpunk-neon-light.tmTheme
 
       - name: Build VS Code VSIX
         run: |
